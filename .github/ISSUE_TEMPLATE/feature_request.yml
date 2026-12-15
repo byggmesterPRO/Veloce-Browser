@@ -1,0 +1,17 @@
+name: Feature Request
+description: Suggest a layout option, customization feature, or platform improvement
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: Summary
+      description: Describe the feature and how it fits Veloce's lightweight, customizable workflow.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Floorp / Browser inspiration or workaround
+      description: Reference any existing workflow or config workaround if applicable.

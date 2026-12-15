@@ -1,0 +1,41 @@
+name: Bug Report
+description: Report a bug, crash, or unexpected behavior in Veloce
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: A clear, concise description of the issue.
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Steps to reproduce
+      description: How can maintainers reproduce this reliably?
+      value: |
+        1. Launch Veloce (`v0.1.0`)
+        2. Open '...'
+        3. Observe issue
+    validations:
+      required: true
+  - type: dropdown
+    id: os
+    attributes:
+      label: Operating System
+      options:
+        - Windows 11 (x64)
+        - Windows 10 (x64)
+        - Linux (Wine / Source)
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Veloce & WebView2 Version
+      placeholder: e.g. Veloce v0.1.0 / WebView2 132.x
+    validations:
+      required: true

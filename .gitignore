@@ -1,0 +1,18 @@
+# Build & packaging artifacts
+/target/
+/dist/
+**/*.rs.bk
+*.pdb
+*.log
+
+# Machine-local toolchain override (CI & MSVC hosts use default stable toolchain)
+/rust-toolchain.toml
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+Desktop.ini
+*.swp
+*.swo
+.vscode/
+.idea/
