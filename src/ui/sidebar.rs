@@ -324,7 +324,7 @@ pub fn render_sidebar(
                                     id: format!("note-{idx}"),
                                     title: format!("Note {idx}"),
                                     content: String::new(),
-                                    updated_at: chrono::Utc::now().timestamp(),
+                                    updated_at: crate::config::unix_timestamp(),
                                 });
                                 state.selected_note_idx = cfg.notes.len() - 1;
                                 actions.push(AppAction::SaveConfig);
@@ -380,7 +380,7 @@ pub fn render_sidebar(
                         }
                     });
                     if changed {
-                        cfg.notes[idx].updated_at = chrono::Utc::now().timestamp();
+                        cfg.notes[idx].updated_at = crate::config::unix_timestamp();
                         actions.push(AppAction::SaveConfig);
                     }
                 }

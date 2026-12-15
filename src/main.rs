@@ -408,7 +408,7 @@ impl VeloceApp {
                     let id = format!(
                         "ws-{}-{}",
                         if slug.is_empty() { "space" } else { &slug },
-                        chrono::Utc::now().timestamp() % 10000
+                        config::unix_timestamp() % 10000
                     );
                     let badge = name
                         .chars()
@@ -486,7 +486,7 @@ impl VeloceApp {
                         .to_uppercase()
                         .to_string();
                     self.cfg.web_panels.push(WebPanelItem {
-                        id: format!("wp-{}", chrono::Utc::now().timestamp() % 10000),
+                        id: format!("wp-{}", config::unix_timestamp() % 10000),
                         name,
                         url: norm_url,
                         badge,

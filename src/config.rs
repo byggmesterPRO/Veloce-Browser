@@ -420,7 +420,7 @@ impl BrowserConfig {
         if url.starts_with("veloce://") || url.is_empty() {
             return;
         }
-        let now = chrono::Utc::now().timestamp();
+        let now = unix_timestamp();
         if let Some(first) = self.history.first_mut() {
             if first.url == url {
                 if !title.is_empty() {
@@ -440,4 +440,11 @@ impl BrowserConfig {
         );
         self.history.truncate(400);
     }
+}
+
+pub fn unix_timestamp() -> i64 {
+    std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .unwrap_or_default()
+        .as_secs() as i64
 }
