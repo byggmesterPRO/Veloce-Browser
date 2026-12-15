@@ -41,7 +41,7 @@ impl Palette {
     pub fn from_config(cfg: &BrowserConfig) -> Self {
         let accent = c3(cfg.accent_color);
         match cfg.theme_preset {
-            ThemePreset::FloorpDark => Self {
+            ThemePreset::StealthDark => Self {
                 dark: true,
                 bg_base: Color32::from_rgb(18, 19, 26),
                 bg_panel: Color32::from_rgb(26, 28, 38),
@@ -75,17 +75,17 @@ impl Palette {
             },
             ThemePreset::ObsidianAmoled => Self {
                 dark: true,
-                bg_base: Color32::from_rgb(4, 4, 6),
-                bg_panel: Color32::from_rgb(11, 11, 15),
-                bg_elevated: Color32::from_rgb(22, 22, 28),
-                bg_hover: Color32::from_rgb(34, 34, 44),
-                bg_input: Color32::from_rgb(0, 0, 0),
-                text_primary: Color32::from_rgb(246, 247, 251),
-                text_muted: Color32::from_rgb(135, 138, 156),
-                border: Color32::from_rgb(36, 36, 46),
+                bg_base: Color32::from_rgb(8, 8, 10),
+                bg_panel: Color32::from_rgb(15, 15, 17),
+                bg_elevated: Color32::from_rgb(26, 26, 30),
+                bg_hover: Color32::from_rgb(38, 38, 43),
+                bg_input: Color32::from_rgb(5, 5, 6),
+                text_primary: Color32::from_rgb(244, 244, 246),
+                text_muted: Color32::from_rgb(138, 138, 146),
+                border: Color32::from_rgb(42, 42, 48),
                 accent,
-                accent_soft: alpha(accent, 45),
-                danger: Color32::from_rgb(248, 113, 113),
+                accent_soft: alpha(accent, 30),
+                danger: Color32::from_rgb(239, 68, 68),
                 success: Color32::from_rgb(52, 211, 153),
                 warning: Color32::from_rgb(251, 191, 36),
             },

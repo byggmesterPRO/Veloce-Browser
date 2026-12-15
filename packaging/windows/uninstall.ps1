@@ -1,7 +1,5 @@
-<#
-.SYNOPSIS
-    Uninstalls Veloce Browser for the current Windows user.
-#>
+# .SYNOPSIS
+#     Uninstalls Veloce Browser for the current Windows user.
 [CmdletBinding()]
 param(
     [string]$InstallDir = (Join-Path $env:LOCALAPPDATA "Veloce"),

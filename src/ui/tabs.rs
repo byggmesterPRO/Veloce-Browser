@@ -125,12 +125,55 @@ fn render_vertical_tabs(
             });
 
             if !cfg.vertical_tabs_collapsed {
-                ui.add_space(4.0);
-                ui.add(
-                    egui::TextEdit::singleline(&mut state.tab_search_query)
-                        .hint_text(format!("{} Filter tabs…", ic::MAGNIFYING_GLASS))
-                        .desired_width(f32::INFINITY),
-                );
+                ui.add_space(6.0);
+                Frame::NONE
+                    .fill(pal.bg_input)
+                    .stroke(Stroke::new(1.0, pal.border))
+                    .corner_radius(CornerRadius::same(if cfg.rounded_tabs { 8 } else { 4 }))
+                    .inner_margin(Margin::symmetric(8, 5))
+                    .show(ui, |ui| {
+                        let fw = ui.available_width();
+                        ui.allocate_ui_with_layout(
+                            Vec2::new(fw, 18.0),
+                            Layout::left_to_right(Align::Center),
+                            |ui| {
+                                ui.label(
+                                    RichText::new(ic::MAGNIFYING_GLASS)
+                                        .size(12.5)
+                                        .color(pal.text_muted),
+                                );
+                                let clear_w = if state.tab_search_query.is_empty() {
+                                    0.0
+                                } else {
+                                    20.0
+                                };
+                                let edit_w = (ui.available_width() - clear_w).max(40.0);
+                                ui.add_sized(
+                                    [edit_w, 18.0],
+                                    egui::TextEdit::singleline(&mut state.tab_search_query)
+                                        .frame(Frame::NONE)
+                                        .align(egui::Align2::LEFT_CENTER)
+                                        .hint_text("Filter tabs…"),
+                                );
+                                if !state.tab_search_query.is_empty()
+                                    && ui
+                                        .add(
+                                            egui::Button::new(
+                                                RichText::new(ic::X)
+                                                    .size(11.0)
+                                                    .color(pal.text_muted),
+                                            )
+                                            .fill(Color32::TRANSPARENT)
+                                            .min_size(Vec2::splat(16.0)),
+                                        )
+                                        .on_hover_text("Clear filter")
+                                        .clicked()
+                                {
+                                    state.tab_search_query.clear();
+                                }
+                            },
+                        );
+                    });
             }
 
             ui.add_space(6.0);
@@ -141,41 +184,56 @@ fn render_vertical_tabs(
                 .cloned()
                 .collect();
 
-            ScrollArea::vertical()
-                .auto_shrink([false, false])
-                .show(ui, |ui| {
-                    ui.spacing_mut().item_spacing.y = if cfg.compact_mode { 3.0 } else { 5.0 };
-                    for tab in &ws_tabs {
-                        let is_visible = state.is_tab_visible(tab.id);
-                        let is_focused = state.focused_tab_id() == Some(tab.id);
-                        let sleeping = tab.sleep_state != TabSleepState::Awake;
-                        let radius = CornerRadius::same(if cfg.rounded_tabs { 8 } else { 3 });
+            let row_h = if cfg.compact_mode { 28.0 } else { 32.0 };
+            let spacing_y = if cfg.compact_mode { 3.0 } else { 4.0 };
+            ui.scope(|ui| {
+                ui.spacing_mut().item_spacing.y = spacing_y;
+                ScrollArea::vertical()
+                    .auto_shrink([false, false])
+                    .show_rows(ui, row_h, ws_tabs.len(), |ui, row_range| {
+                        let full_w = ui.available_width().max(24.0);
+                        for tab in &ws_tabs[row_range] {
+                            let is_visible = state.is_tab_visible(tab.id);
+                            let is_focused = state.focused_tab_id() == Some(tab.id);
+                            let sleeping = tab.sleep_state != TabSleepState::Awake;
+                            let radius = CornerRadius::same(if cfg.rounded_tabs { 8 } else { 3 });
 
-                        let bg = if is_focused {
-                            pal.accent_soft
-                        } else if is_visible {
-                            pal.bg_elevated
-                        } else {
-                            Color32::TRANSPARENT
-                        };
-                        let stroke = if is_focused {
-                            Stroke::new(1.0, pal.accent)
-                        } else if is_visible {
-                            Stroke::new(1.0, pal.border)
-                        } else {
-                            Stroke::NONE
-                        };
+                            let (row_rect, _) =
+                                ui.allocate_exact_size(Vec2::new(full_w, row_h), Sense::hover());
+                            let bg_shape_idx = ui.painter().add(egui::Shape::Noop);
 
-                        let row_h = if cfg.compact_mode { 28.0 } else { 33.0 };
-                        let frame = Frame::NONE
-                            .fill(bg)
-                            .stroke(stroke)
-                            .corner_radius(radius)
-                            .inner_margin(Margin::symmetric(7, 4));
+                            let inner_rect = row_rect.shrink2(Vec2::new(7.0, 4.0));
+                            let mut row_ui = ui.new_child(
+                                egui::UiBuilder::new()
+                                    .max_rect(inner_rect)
+                                    .layout(Layout::left_to_right(Align::Center)),
+                            );
+                            row_ui.spacing_mut().item_spacing.x = 6.0;
 
-                        let item_resp = frame.show(ui, |ui| {
-                            ui.set_min_height(row_h - 8.0);
-                            ui.horizontal_centered(|ui| {
+                            let show_sleep = !tab.is_internal() && !is_visible && !sleeping;
+                            let right_w = if cfg.vertical_tabs_collapsed {
+                                0.0
+                            } else {
+                                (if cfg.show_tab_close_buttons {
+                                    22.0
+                                } else {
+                                    0.0
+                                }) + (if show_sleep { 22.0 } else { 0.0 })
+                                    + (if tab.muted { 20.0 } else { 0.0 })
+                            };
+
+                            if cfg.vertical_tabs_collapsed {
+                                row_ui.centered_and_justified(|ui| {
+                                    let g_col = if sleeping {
+                                        pal.text_muted
+                                    } else if is_focused {
+                                        pal.accent
+                                    } else {
+                                        pal.text_primary
+                                    };
+                                    ui.label(RichText::new(tab_glyph(tab)).size(15.0).color(g_col));
+                                });
+                            } else {
                                 let g_col = if sleeping {
                                     pal.text_muted
                                 } else if is_focused {
@@ -183,142 +241,174 @@ fn render_vertical_tabs(
                                 } else {
                                     pal.text_primary
                                 };
-                                ui.label(RichText::new(tab_glyph(tab)).size(14.0).color(g_col));
+                                row_ui.label(RichText::new(tab_glyph(tab)).size(13.5).color(g_col));
 
-                                if !cfg.vertical_tabs_collapsed {
-                                    let title_col = if sleeping {
-                                        pal.text_muted
-                                    } else {
-                                        pal.text_primary
-                                    };
-                                    let mut title_text = tab.display_title().to_string();
-                                    if title_text.chars().count() > 24 {
-                                        title_text =
-                                            title_text.chars().take(23).collect::<String>() + "…";
-                                    }
-                                    let label = ui.add(
-                                        egui::Label::new(
-                                            RichText::new(title_text).size(12.2).color(title_col),
-                                        )
-                                        .selectable(false),
-                                    );
-                                    if label.clicked() {
-                                        actions.push(AppAction::ActivateTab(tab.id));
-                                    }
+                                let title_w = (row_ui.available_width() - right_w - 4.0).max(16.0);
+                                let title_col = if sleeping {
+                                    pal.text_muted
+                                } else {
+                                    pal.text_primary
+                                };
+                                row_ui.add_sized(
+                                    [title_w, inner_rect.height()],
+                                    egui::Label::new(
+                                        RichText::new(tab.display_title())
+                                            .size(12.2)
+                                            .color(title_col),
+                                    )
+                                    .truncate()
+                                    .selectable(false),
+                                );
 
-                                    ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                                        if cfg.show_tab_close_buttons
-                                            && ui
-                                                .add(
-                                                    egui::Button::new(
-                                                        RichText::new(ic::X)
-                                                            .size(11.0)
-                                                            .color(pal.text_muted),
-                                                    )
-                                                    .fill(Color32::TRANSPARENT)
-                                                    .min_size(Vec2::splat(18.0)),
+                                row_ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                                    ui.spacing_mut().item_spacing.x = 2.0;
+                                    if cfg.show_tab_close_buttons
+                                        && ui
+                                            .add(
+                                                egui::Button::new(
+                                                    RichText::new(ic::X)
+                                                        .size(11.0)
+                                                        .color(pal.text_muted),
                                                 )
-                                                .on_hover_text("Close Tab")
-                                                .clicked()
-                                        {
-                                            actions.push(AppAction::CloseTab(tab.id));
-                                        }
+                                                .fill(Color32::TRANSPARENT)
+                                                .min_size(Vec2::splat(20.0)),
+                                            )
+                                            .on_hover_text("Close Tab")
+                                            .clicked()
+                                    {
+                                        actions.push(AppAction::CloseTab(tab.id));
+                                    }
 
-                                        if !tab.is_internal()
-                                            && !is_visible
-                                            && !sleeping
-                                            && ui
-                                                .add(
-                                                    egui::Button::new(
-                                                        RichText::new(ic::MOON)
-                                                            .size(11.0)
-                                                            .color(pal.text_muted),
-                                                    )
-                                                    .fill(Color32::TRANSPARENT)
-                                                    .min_size(Vec2::splat(18.0)),
+                                    if show_sleep
+                                        && ui
+                                            .add(
+                                                egui::Button::new(
+                                                    RichText::new(ic::MOON)
+                                                        .size(11.0)
+                                                        .color(pal.text_muted),
                                                 )
-                                                .on_hover_text("Hibernate Tab (0 MB RAM)")
-                                                .clicked()
-                                        {
-                                            actions.push(AppAction::SleepTab(tab.id));
-                                        }
+                                                .fill(Color32::TRANSPARENT)
+                                                .min_size(Vec2::splat(20.0)),
+                                            )
+                                            .on_hover_text("Hibernate Tab (0 MB RAM)")
+                                            .clicked()
+                                    {
+                                        actions.push(AppAction::SleepTab(tab.id));
+                                    }
 
+                                    if tab.muted {
+                                        ui.label(
+                                            RichText::new(ic::SPEAKER_SLASH)
+                                                .size(11.5)
+                                                .color(pal.warning),
+                                        );
+                                    }
+                                });
+                            }
+
+                            // Non-overlapping click rect stops cleanly before the right action buttons
+                            let click_max_x = if cfg.vertical_tabs_collapsed {
+                                row_rect.max.x
+                            } else {
+                                (row_rect.max.x - right_w - 8.0).max(row_rect.min.x + 18.0)
+                            };
+                            let click_rect = egui::Rect::from_min_max(
+                                row_rect.min,
+                                egui::pos2(click_max_x, row_rect.max.y),
+                            );
+                            let interact = ui.interact(
+                                click_rect,
+                                ui.scope_id().with(("vtab", tab.id)),
+                                Sense::click(),
+                            );
+                            let is_hovered = ui.rect_contains_pointer(row_rect);
+                            let bg = if is_focused {
+                                pal.accent_soft
+                            } else if is_visible {
+                                pal.bg_elevated
+                            } else if is_hovered {
+                                pal.bg_hover
+                            } else {
+                                Color32::TRANSPARENT
+                            };
+                            let stroke = if is_focused {
+                                Stroke::new(1.0, pal.accent)
+                            } else if is_visible || is_hovered {
+                                Stroke::new(1.0, pal.border)
+                            } else {
+                                Stroke::NONE
+                            };
+                            ui.painter()
+                                .set(bg_shape_idx, egui::Shape::rect_filled(row_rect, radius, bg));
+                            if stroke != Stroke::NONE {
+                                ui.painter().rect_stroke(
+                                    row_rect,
+                                    radius,
+                                    stroke,
+                                    egui::StrokeKind::Inside,
+                                );
+                            }
+
+                            if interact.clicked() {
+                                actions.push(AppAction::ActivateTab(tab.id));
+                            } else if interact.middle_clicked() {
+                                actions.push(AppAction::CloseTab(tab.id));
+                            }
+                            interact.context_menu(|ui| {
+                                if ui
+                                    .button(format!("{} Reload", ic::ARROW_CLOCKWISE))
+                                    .clicked()
+                                {
+                                    actions.push(AppAction::Reload(tab.id));
+                                    ui.close();
+                                }
+                                if ui
+                                    .button(format!(
+                                        "{} {}",
                                         if tab.muted {
-                                            ui.label(
-                                                RichText::new(ic::SPEAKER_SLASH)
-                                                    .size(11.5)
-                                                    .color(pal.warning),
-                                            );
-                                        }
-                                    });
+                                            ic::SPEAKER_HIGH
+                                        } else {
+                                            ic::SPEAKER_SLASH
+                                        },
+                                        if tab.muted { "Unmute" } else { "Mute" }
+                                    ))
+                                    .clicked()
+                                {
+                                    actions.push(AppAction::ToggleMute(tab.id));
+                                    ui.close();
+                                }
+                                if ui
+                                    .button(format!(
+                                        "{} {}",
+                                        ic::PUSH_PIN,
+                                        if tab.pinned { "Unpin" } else { "Pin Tab" }
+                                    ))
+                                    .clicked()
+                                {
+                                    actions.push(AppAction::TogglePin(tab.id));
+                                    ui.close();
+                                }
+                                if !tab.is_internal()
+                                    && ui
+                                        .button(format!("{} Hibernate Tab", ic::MOON_STARS))
+                                        .clicked()
+                                {
+                                    actions.push(AppAction::SleepTab(tab.id));
+                                    ui.close();
+                                }
+                                if ui.button(format!("{} DevTools", ic::CODE)).clicked() {
+                                    actions.push(AppAction::OpenDevTools(tab.id));
+                                    ui.close();
+                                }
+                                ui.separator();
+                                if ui.button(format!("{} Close Tab", ic::X)).clicked() {
+                                    actions.push(AppAction::CloseTab(tab.id));
+                                    ui.close();
                                 }
                             });
-                        });
-
-                        let interact = ui.interact(
-                            item_resp.response.rect,
-                            ui.scope_id().with(("vtab", tab.id)),
-                            Sense::click(),
-                        );
-                        if interact.clicked() {
-                            actions.push(AppAction::ActivateTab(tab.id));
-                        } else if interact.middle_clicked() {
-                            actions.push(AppAction::CloseTab(tab.id));
                         }
-                        interact.context_menu(|ui| {
-                            if ui
-                                .button(format!("{} Reload", ic::ARROW_CLOCKWISE))
-                                .clicked()
-                            {
-                                actions.push(AppAction::Reload(tab.id));
-                                ui.close();
-                            }
-                            if ui
-                                .button(format!(
-                                    "{} {}",
-                                    if tab.muted {
-                                        ic::SPEAKER_HIGH
-                                    } else {
-                                        ic::SPEAKER_SLASH
-                                    },
-                                    if tab.muted { "Unmute" } else { "Mute" }
-                                ))
-                                .clicked()
-                            {
-                                actions.push(AppAction::ToggleMute(tab.id));
-                                ui.close();
-                            }
-                            if ui
-                                .button(format!(
-                                    "{} {}",
-                                    ic::PUSH_PIN,
-                                    if tab.pinned { "Unpin" } else { "Pin Tab" }
-                                ))
-                                .clicked()
-                            {
-                                actions.push(AppAction::TogglePin(tab.id));
-                                ui.close();
-                            }
-                            if !tab.is_internal()
-                                && ui
-                                    .button(format!("{} Hibernate Tab", ic::MOON_STARS))
-                                    .clicked()
-                            {
-                                actions.push(AppAction::SleepTab(tab.id));
-                                ui.close();
-                            }
-                            if ui.button(format!("{} DevTools", ic::CODE)).clicked() {
-                                actions.push(AppAction::OpenDevTools(tab.id));
-                                ui.close();
-                            }
-                            ui.separator();
-                            if ui.button(format!("{} Close Tab", ic::X)).clicked() {
-                                actions.push(AppAction::CloseTab(tab.id));
-                                ui.close();
-                            }
-                        });
-                    }
-                });
+                    });
+            });
         });
 
     if !cfg.vertical_tabs_collapsed {

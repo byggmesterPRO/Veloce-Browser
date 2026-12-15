@@ -18,9 +18,9 @@ def make_png(size: int) -> bytes:
                 pixels.extend((0, 0, 0, 0))
                 continue
             t = ((nx + ny) * 0.5 + 1.0) * 0.5
-            r = 72 + (164 - 72) * t
-            g = 46 + (82 - 46) * t
-            b = 200 + (255 - 200) * t
+            r = 14 + (42 - 14) * t
+            g = 14 + (42 - 14) * t
+            b = 16 + (48 - 16) * t
 
             def seg(ax, ay, bx, by):
                 vx, vy = bx - ax, by - ay
@@ -33,9 +33,9 @@ def make_png(size: int) -> bytes:
             ma = max(0.0, min(1.0, 0.5 - md * size * 0.5))
             if ma > 0.0:
                 mt = max(0.0, min(1.0, (nx + 0.45) / 0.95))
-                mr = 255 + (94 - 255) * mt
-                mg = 255 + (234 - 255) * mt
-                mb = 255 + (212 - 255) * mt
+                mr = 244 + (160 - 244) * mt
+                mg = 244 + (160 - 244) * mt
+                mb = 248 + (170 - 248) * mt
                 r = r * (1 - ma) + mr * ma
                 g = g * (1 - ma) + mg * ma
                 b = b * (1 - ma) + mb * ma

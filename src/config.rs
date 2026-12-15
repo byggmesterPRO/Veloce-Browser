@@ -52,7 +52,8 @@ impl SplitLayout {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub enum ThemePreset {
-    FloorpDark,
+    #[serde(alias = "FloorpDark")]
+    StealthDark,
     MidnightMica,
     ObsidianAmoled,
     CatppuccinMocha,
@@ -63,7 +64,7 @@ pub enum ThemePreset {
 
 impl ThemePreset {
     pub const ALL: [ThemePreset; 7] = [
-        ThemePreset::FloorpDark,
+        ThemePreset::StealthDark,
         ThemePreset::MidnightMica,
         ThemePreset::ObsidianAmoled,
         ThemePreset::CatppuccinMocha,
@@ -74,9 +75,9 @@ impl ThemePreset {
 
     pub fn label(self) -> &'static str {
         match self {
-            ThemePreset::FloorpDark => "Floorp Dark",
+            ThemePreset::StealthDark => "Stealth Dark",
             ThemePreset::MidnightMica => "Midnight Glass",
-            ThemePreset::ObsidianAmoled => "AMOLED Black",
+            ThemePreset::ObsidianAmoled => "Black & Grey",
             ThemePreset::CatppuccinMocha => "Catppuccin Mocha",
             ThemePreset::TokyoNight => "Tokyo Night",
             ThemePreset::DawnLight => "Dawn Light",
@@ -98,8 +99,8 @@ impl AppIconChoice {
     pub fn label(&self) -> String {
         match self {
             AppIconChoice::VeloceViolet => "Veloce Violet".into(),
-            AppIconChoice::PhoenixOrange => "Floorp Phoenix".into(),
-            AppIconChoice::ObsidianMono => "Obsidian Stealth".into(),
+            AppIconChoice::PhoenixOrange => "Ember Orange".into(),
+            AppIconChoice::ObsidianMono => "Obsidian Black & Grey".into(),
             AppIconChoice::CyberCyan => "Cyber Cyan".into(),
             AppIconChoice::CustomFile(p) => format!(
                 "Custom ({})",
@@ -190,10 +191,17 @@ pub struct WebPanelItem {
     pub badge: String,
 }
 
+fn default_legacy_version() -> u32 {
+    0
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(default)]
 pub struct BrowserConfig {
-    // Floorp-style layout
+    #[serde(default = "default_legacy_version")]
+    pub config_version: u32,
+
+    // Navigation & window layout
     pub tab_layout: TabLayout,
     pub url_bar_position: UrlBarPosition,
     pub sidebar_side: SidebarSide,
@@ -244,6 +252,7 @@ pub struct BrowserConfig {
 impl Default for BrowserConfig {
     fn default() -> Self {
         Self {
+            config_version: 3,
             tab_layout: TabLayout::Vertical,
             url_bar_position: UrlBarPosition::Top,
             sidebar_side: SidebarSide::Right,
@@ -257,16 +266,16 @@ impl Default for BrowserConfig {
             show_tab_close_buttons: true,
             frameless_window: true,
 
-            theme_preset: ThemePreset::FloorpDark,
-            accent_color: [124, 92, 255],
-            custom_bg: [17, 18, 24],
-            custom_panel: [24, 26, 35],
-            custom_text: [236, 238, 245],
+            theme_preset: ThemePreset::ObsidianAmoled,
+            accent_color: [212, 212, 218],
+            custom_bg: [8, 8, 10],
+            custom_panel: [15, 15, 17],
+            custom_text: [244, 244, 246],
             custom_css_enabled: false,
-            custom_css: "/* Custom CSS injected into web pages */\n::-webkit-scrollbar { width: 8px; height: 8px; }\n::-webkit-scrollbar-thumb { background: rgba(124, 92, 255, 0.45); border-radius: 99px; }\n".into(),
+            custom_css: "/* Custom CSS injected into web pages */\n::-webkit-scrollbar { width: 8px; height: 8px; }\n::-webkit-scrollbar-thumb { background: rgba(180, 180, 190, 0.40); border-radius: 99px; }\n".into(),
 
             app_title: "Veloce".into(),
-            app_icon: AppIconChoice::VeloceViolet,
+            app_icon: AppIconChoice::ObsidianMono,
 
             search_engine: SearchEngine::DuckDuckGo,
             homepage: "veloce://newtab".into(),
@@ -282,21 +291,21 @@ impl Default for BrowserConfig {
                 WorkspaceConfig {
                     id: "main".into(),
                     name: "Personal".into(),
-                    color: [124, 92, 255],
+                    color: [212, 212, 218],
                     profile_name: "ws-main".into(),
                     badge: "P".into(),
                 },
                 WorkspaceConfig {
                     id: "work".into(),
                     name: "Work".into(),
-                    color: [56, 189, 248],
+                    color: [161, 161, 170],
                     profile_name: "ws-work".into(),
                     badge: "W".into(),
                 },
                 WorkspaceConfig {
                     id: "dev".into(),
                     name: "Dev Lab".into(),
-                    color: [52, 211, 153],
+                    color: [113, 113, 122],
                     profile_name: "ws-dev".into(),
                     badge: "D".into(),
                 },
@@ -378,12 +387,8 @@ impl BrowserConfig {
             .join("Profiles")
     }
 
-    pub fn load() -> Self {
-        let path = Self::config_path();
-        let Ok(raw) = std::fs::read_to_string(&path) else {
-            return Self::default();
-        };
-        let mut cfg: Self = toml::from_str(&raw).unwrap_or_default();
+    pub fn from_toml_migrated(raw: &str) -> (Self, bool) {
+        let mut cfg: Self = toml::from_str(raw).unwrap_or_default();
         if cfg.workspaces.is_empty() {
             cfg.workspaces = Self::default().workspaces;
         }
@@ -393,6 +398,43 @@ impl BrowserConfig {
             .any(|w| w.id == cfg.active_workspace_id)
         {
             cfg.active_workspace_id = cfg.workspaces[0].id.clone();
+        }
+        let mut migrated = false;
+        if cfg.config_version < 3 {
+            let untouched_v1_palette = cfg.theme_preset == ThemePreset::StealthDark
+                && cfg.accent_color == [124, 92, 255]
+                && cfg.app_icon == AppIconChoice::VeloceViolet;
+            if untouched_v1_palette {
+                cfg.theme_preset = ThemePreset::ObsidianAmoled;
+                cfg.accent_color = [212, 212, 218];
+                cfg.custom_bg = [8, 8, 10];
+                cfg.custom_panel = [15, 15, 17];
+                cfg.custom_text = [244, 244, 246];
+                cfg.app_icon = AppIconChoice::ObsidianMono;
+                for ws in &mut cfg.workspaces {
+                    if ws.id == "main" && ws.color == [124, 92, 255] {
+                        ws.color = [212, 212, 218];
+                    } else if ws.id == "work" && ws.color == [56, 189, 248] {
+                        ws.color = [161, 161, 170];
+                    } else if ws.id == "dev" && ws.color == [52, 211, 153] {
+                        ws.color = [113, 113, 122];
+                    }
+                }
+            }
+            cfg.config_version = 3;
+            migrated = true;
+        }
+        (cfg, migrated)
+    }
+
+    pub fn load() -> Self {
+        let path = Self::config_path();
+        let Ok(raw) = std::fs::read_to_string(&path) else {
+            return Self::default();
+        };
+        let (cfg, migrated) = Self::from_toml_migrated(&raw);
+        if migrated {
+            cfg.save();
         }
         cfg
     }
@@ -447,4 +489,39 @@ pub fn unix_timestamp() -> i64 {
         .duration_since(std::time::UNIX_EPOCH)
         .unwrap_or_default()
         .as_secs() as i64
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn migrates_v1_purple_defaults_to_black_and_grey() {
+        let legacy = r#"
+theme_preset = "FloorpDark"
+accent_color = [124, 92, 255]
+app_icon = "VeloceViolet"
+"#;
+        let (cfg, migrated) = BrowserConfig::from_toml_migrated(legacy);
+        assert!(migrated);
+        assert_eq!(cfg.config_version, 3);
+        assert_eq!(cfg.theme_preset, ThemePreset::ObsidianAmoled);
+        assert_eq!(cfg.accent_color, [212, 212, 218]);
+        assert_eq!(cfg.app_icon, AppIconChoice::ObsidianMono);
+    }
+
+    #[test]
+    fn preserves_custom_palette_on_migration() {
+        let custom = r#"
+theme_preset = "TokyoNight"
+accent_color = [10, 200, 150]
+app_icon = "CyberCyan"
+"#;
+        let (cfg, migrated) = BrowserConfig::from_toml_migrated(custom);
+        assert!(migrated);
+        assert_eq!(cfg.config_version, 3);
+        assert_eq!(cfg.theme_preset, ThemePreset::TokyoNight);
+        assert_eq!(cfg.accent_color, [10, 200, 150]);
+        assert_eq!(cfg.app_icon, AppIconChoice::CyberCyan);
+    }
 }

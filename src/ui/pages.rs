@@ -82,42 +82,67 @@ fn render_new_tab(
                 ui.add_space(22.0);
 
                 // Search box
-                let box_w = (ui.available_width() * 0.72).clamp(260.0, 620.0);
+                let box_w = (ui.available_width() * 0.72).clamp(280.0, 620.0);
+                let pill_h = 34.0;
                 Frame::NONE
-                    .fill(pal.bg_panel)
-                    .stroke(Stroke::new(1.5, pal.border))
+                    .fill(pal.bg_input)
+                    .stroke(Stroke::new(1.0, pal.border))
                     .corner_radius(CornerRadius::same(14))
-                    .inner_margin(Margin::symmetric(14, 10))
+                    .inner_margin(Margin::symmetric(14, 5))
                     .show(ui, |ui| {
-                        ui.set_width(box_w);
-                        ui.horizontal(|ui| {
-                            ui.label(
-                                RichText::new(ic::MAGNIFYING_GLASS)
-                                    .size(16.0)
-                                    .color(pal.accent),
-                            );
-                            let key = ui.scope_id().with(("newtab_search", tab_id));
-                            let mut query =
-                                ui.data_mut(|d| d.get_temp::<String>(key).unwrap_or_default());
-                            let resp = ui.add_sized(
-                                [box_w - 90.0, 24.0],
-                                egui::TextEdit::singleline(&mut query)
-                                    .frame(Frame::NONE)
-                                    .hint_text(format!(
-                                        "Search {} or enter URL…",
-                                        cfg.search_engine.label()
-                                    )),
-                            );
-                            if resp.lost_focus()
-                                && ui.input(|i| i.key_pressed(egui::Key::Enter))
-                                && !query.trim().is_empty()
-                            {
-                                actions.push(AppAction::ActivateTab(tab_id));
-                                actions.push(AppAction::NavigateFocused(query.clone()));
-                                query.clear();
-                            }
-                            ui.data_mut(|d| d.insert_temp(key, query));
-                        });
+                        let inner_w = (box_w - 28.0).max(200.0);
+                        ui.allocate_ui_with_layout(
+                            Vec2::new(inner_w, pill_h),
+                            Layout::left_to_right(Align::Center),
+                            |ui| {
+                                ui.spacing_mut().item_spacing.x = 8.0;
+                                ui.label(
+                                    RichText::new(ic::MAGNIFYING_GLASS)
+                                        .size(16.0)
+                                        .color(pal.text_muted),
+                                );
+                                let key = ui.scope_id().with(("newtab_search", tab_id));
+                                let mut query =
+                                    ui.data_mut(|d| d.get_temp::<String>(key).unwrap_or_default());
+                                let edit_w = (ui.available_width() - 38.0).max(100.0);
+                                let resp = ui.add_sized(
+                                    [edit_w, pill_h],
+                                    egui::TextEdit::singleline(&mut query)
+                                        .frame(Frame::NONE)
+                                        .align(egui::Align2::LEFT_CENTER)
+                                        .hint_text(format!(
+                                            "Search {} or enter URL…",
+                                            cfg.search_engine.label()
+                                        )),
+                                );
+                                let go_clicked = ui
+                                    .add(
+                                        egui::Button::new(
+                                            RichText::new(ic::ARROW_RIGHT).size(14.5).color(
+                                                if query.trim().is_empty() {
+                                                    pal.text_muted
+                                                } else {
+                                                    pal.text_primary
+                                                },
+                                            ),
+                                        )
+                                        .fill(pal.bg_elevated)
+                                        .stroke(Stroke::new(1.0, pal.border))
+                                        .min_size(Vec2::splat(28.0))
+                                        .corner_radius(CornerRadius::same(9)),
+                                    )
+                                    .on_hover_text("Search / Navigate")
+                                    .clicked();
+                                let enter_pressed = (resp.lost_focus() || resp.has_focus())
+                                    && ui.input(|i| i.key_pressed(egui::Key::Enter));
+                                if (enter_pressed || go_clicked) && !query.trim().is_empty() {
+                                    actions.push(AppAction::ActivateTab(tab_id));
+                                    actions.push(AppAction::NavigateFocused(query.clone()));
+                                    query.clear();
+                                }
+                                ui.data_mut(|d| d.insert_temp(key, query));
+                            },
+                        );
                     });
 
                 ui.add_space(24.0);
@@ -226,7 +251,7 @@ fn render_hub(
                 .size(20.0),
         );
         ui.label(
-            RichText::new("Floorp-inspired Layout, Identity & Performance Center")
+            RichText::new("Layout, Identity, Theme & Performance Center")
                 .size(12.5)
                 .color(pal.text_muted),
         );
@@ -293,7 +318,7 @@ fn render_hub(
                             changed |= ui.checkbox(&mut cfg.vertical_tabs_collapsed, "Compact Icon-Only Tab Rail").changed();
                         }
                         changed |= ui.checkbox(&mut cfg.show_tab_close_buttons, "Show close (X) buttons on tabs").changed();
-                        changed |= ui.checkbox(&mut cfg.rounded_tabs, "Rounded Proton/Floorp corners").changed();
+                        changed |= ui.checkbox(&mut cfg.rounded_tabs, "Rounded window & tab corners").changed();
                     });
 
                     hub_card(ui, pal, "Address Bar, Sidebar & Split View", |ui| {
@@ -303,7 +328,7 @@ fn render_hub(
                                 cfg.url_bar_position = UrlBarPosition::Top;
                                 changed = true;
                             }
-                            if ui.selectable_label(cfg.url_bar_position == UrlBarPosition::Bottom, "Bottom (Floorp Style)").clicked() {
+                            if ui.selectable_label(cfg.url_bar_position == UrlBarPosition::Bottom, "Bottom").clicked() {
                                 cfg.url_bar_position = UrlBarPosition::Bottom;
                                 changed = true;
                             }

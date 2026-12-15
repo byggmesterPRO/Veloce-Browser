@@ -1,14 +1,14 @@
 [package]
 name = "veloce-browser"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2024"
 rust-version = "1.85"
-description = "Veloce — Ultra-fast, low-RAM Floorp-inspired desktop browser built with a pure-Rust GPU shell and OS-native web engine."
+description = "Veloce — Ultra-fast, low-RAM desktop browser built from scratch with a pure-Rust GPU shell and OS-native web engine."
 license = "MIT"
 authors = ["dankakshat <akshatorignal@gmail.com>"]
 repository = "https://github.com/dankakshat/Veloce-Broswer"
 readme = "README.md"
-keywords = ["browser", "rust", "egui", "webview2", "floorp"]
+keywords = ["browser", "rust", "egui", "webview2", "privacy"]
 categories = ["web-programming", "gui"]
 
 [[bin]]

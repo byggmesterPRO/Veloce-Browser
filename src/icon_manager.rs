@@ -85,7 +85,7 @@ pub fn render_preset_rgba(choice: &AppIconChoice, size: u32) -> RgbaImage {
             [253, 224, 71],
         ),
         AppIconChoice::ObsidianMono => {
-            ([20, 22, 28], [52, 56, 70], [244, 245, 248], [156, 163, 175])
+            ([14, 14, 16], [42, 42, 48], [244, 244, 248], [160, 160, 170])
         }
         AppIconChoice::CyberCyan => ([10, 42, 74], [6, 182, 212], [236, 254, 255], [56, 189, 248]),
         AppIconChoice::CustomFile(_) => (

@@ -58,7 +58,7 @@ pub fn render_titlebar(
 
                 ui.add_space(4.0);
 
-                // Workspace switcher pills (Floorp container workspaces)
+                // Workspace switcher pills (isolated profile containers)
                 for ws in &cfg.workspaces {
                     let active = ws.id == cfg.active_workspace_id;
                     let ws_col = Color32::from_rgb(ws.color[0], ws.color[1], ws.color[2]);

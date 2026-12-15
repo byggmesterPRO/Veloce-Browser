@@ -32,19 +32,19 @@ pub fn render_sidebar(
 
     rail_panel
         .resizable(false)
-        .exact_size(44.0)
+        .exact_size(46.0)
         .frame(
             Frame::NONE
                 .fill(pal.bg_base)
-                .inner_margin(Margin::symmetric(6, 8))
+                .inner_margin(Margin::symmetric(7, 8))
                 .stroke(Stroke::new(1.0, pal.border)),
         )
         .show(ui, |ui| {
-            ui.vertical_centered(|ui| {
+            ui.with_layout(Layout::top_down(Align::Center), |ui| {
                 ui.spacing_mut().item_spacing.y = 7.0;
 
                 let mut rail_btn = |glyph: &str, active: bool, tip: &str| {
-                    let btn = egui::Button::new(RichText::new(glyph).size(16.0).color(if active {
+                    let btn = egui::Button::new(RichText::new(glyph).size(15.5).color(if active {
                         pal.accent
                     } else {
                         pal.text_muted
@@ -59,7 +59,7 @@ pub fn render_sidebar(
                     } else {
                         Stroke::NONE
                     })
-                    .min_size(Vec2::splat(30.0))
+                    .min_size(Vec2::splat(28.0))
                     .corner_radius(CornerRadius::same(7));
                     ui.add(btn).on_hover_text(tip).clicked()
                 };
@@ -89,7 +89,7 @@ pub fn render_sidebar(
                 if rail_btn(
                     ic::NOTE_PENCIL,
                     state.sidebar_mode == SidebarMode::Notes,
-                    "Floorp Notes",
+                    "Veloce Notes",
                 ) {
                     state.sidebar_mode = if state.sidebar_mode == SidebarMode::Notes {
                         SidebarMode::Closed
@@ -111,7 +111,7 @@ pub fn render_sidebar(
 
                 ui.separator();
 
-                // Pinned Floorp-style Web Panels
+                // Pinned Web Panels
                 for (idx, wp) in cfg.web_panels.iter().enumerate() {
                     let active = state.sidebar_mode == SidebarMode::WebPanel(idx);
                     let btn = egui::Button::new(
@@ -130,7 +130,7 @@ pub fn render_sidebar(
                     } else {
                         Stroke::new(1.0, pal.border)
                     })
-                    .min_size(Vec2::splat(30.0))
+                    .min_size(Vec2::splat(28.0))
                     .corner_radius(CornerRadius::same(8));
                     if ui
                         .add(btn)
@@ -146,29 +146,32 @@ pub fn render_sidebar(
                     }
                 }
 
-                // Bottom controls: switch sidebar side + open Hub
-                ui.with_layout(Layout::bottom_up(Align::Center), |ui| {
-                    ui.spacing_mut().item_spacing.y = 6.0;
-                    if ui
-                        .add(
-                            egui::Button::new(
-                                RichText::new(ic::ARROWS_LEFT_RIGHT)
-                                    .size(14.5)
-                                    .color(pal.text_muted),
+                // Bottom control inside bounded rail rect (never clips past edge)
+                let rem = ui.available_size();
+                if rem.y >= 32.0 {
+                    ui.allocate_ui_with_layout(rem, Layout::bottom_up(Align::Center), |ui| {
+                        if ui
+                            .add(
+                                egui::Button::new(
+                                    RichText::new(ic::ARROWS_LEFT_RIGHT)
+                                        .size(14.0)
+                                        .color(pal.text_muted),
+                                )
+                                .fill(Color32::TRANSPARENT)
+                                .min_size(Vec2::splat(28.0))
+                                .corner_radius(CornerRadius::same(7)),
                             )
-                            .fill(Color32::TRANSPARENT)
-                            .min_size(Vec2::splat(30.0)),
-                        )
-                        .on_hover_text("Flip Sidebar Left / Right")
-                        .clicked()
-                    {
-                        cfg.sidebar_side = match cfg.sidebar_side {
-                            SidebarSide::Left => SidebarSide::Right,
-                            SidebarSide::Right => SidebarSide::Left,
-                        };
-                        actions.push(AppAction::SaveConfig);
-                    }
-                });
+                            .on_hover_text("Flip Sidebar Left / Right")
+                            .clicked()
+                        {
+                            cfg.sidebar_side = match cfg.sidebar_side {
+                                SidebarSide::Left => SidebarSide::Right,
+                                SidebarSide::Right => SidebarSide::Left,
+                            };
+                            actions.push(AppAction::SaveConfig);
+                        }
+                    });
+                }
             });
         });
 
@@ -310,7 +313,7 @@ pub fn render_sidebar(
                 SidebarMode::Notes => {
                     ui.horizontal(|ui| {
                         ui.label(
-                            RichText::new(format!("{} Floorp Notes", ic::NOTE_PENCIL))
+                            RichText::new(format!("{} Veloce Notes", ic::NOTE_PENCIL))
                                 .strong()
                                 .size(13.5),
                         );

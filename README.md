@@ -12,11 +12,11 @@
 [![Security Policy](https://img.shields.io/badge/Security-Policy-22C55E?style=for-the-badge&labelColor=11152A)](SECURITY.md)
 
 <h3>
-Ultra-fast, low-RAM Floorp-inspired desktop browser built with a pure-Rust GPU shell &amp; OS-native web engine.
+Ultra-fast, low-RAM desktop browser built from scratch with a pure-Rust GPU shell &amp; OS-native web engine.
 </h3>
 
 <p>
-No Electron. No bundled Chromium binary. Instant pure-Rust UI on startup, isolated Workspaces, 4-pane Split View, collapsible Sidebar Web Panels, Rust AdBlocker, and a live App Icon customizer.
+No Electron. No bundled Chromium binary. Instant pure-Rust UI on startup, pure Black &amp; Grey default aesthetic, isolated Workspaces, 4-pane Split View, collapsible Sidebar Web Panels, Rust AdBlocker, and a live App Icon customizer.
 </p>
 
 [Download](#download--install) · [Features](#why-veloce) · [Customization Hub](#customization-hub-velocehub) · [Architecture](#architecture) · [Shortcuts](#keyboard-shortcuts) · [Security](SECURITY.md)
@@ -31,19 +31,19 @@ Most "modern" desktop browsers ship an entire duplicate 250+ MB Chromium + JavaS
 
 1. **Pure-Rust UI Shell (`egui` + `glow` OpenGL)**: Every tab bar, workspace switcher, split pane chrome, sidebar drawer, bookmark manager, note pad, and customization panel is compiled to native machine code — no React/HTML browser chrome overhead.
 2. **Lazy OS-Native Web Engine**: On startup (`veloce://newtab` / `veloce://hub`), Veloce runs purely in native Rust (**83.1 MB Private Bytes / 141.2 MB Working Set** on Windows x64, **~14.3 MB** executable, **6.2 MB** zipped). The WebView2 COM runtime only spins up when you navigate to an external `http(s)://` page or open a Web Panel.
-3. **Floorp-Level Productivity & Customization**: Built from day one for power users who want **Vertical / Multi-Row / Horizontal Tabs**, **Bottom or Top Omnibar**, **Workspaces**, **Split View**, **Sidebar Web Panels + Notes**, and **live App Icon + Theme + User CSS customization**.
+3. **Power-User Productivity & Customization**: Built from scratch in Rust with **Vertical / Multi-Row / Horizontal Tabs**, **Top or Bottom Omnibar**, **Workspaces**, **Split View**, **Sidebar Web Panels + Notes**, and **live App Icon + Theme + User CSS customization**.
 
 ---
 
 ## Feature Highlights
 
-| Category | What Veloce Ships Today (`v0.1.0`) |
+| Category | What Veloce Ships Today (`v0.1.1`) |
 | :--- | :--- |
 | **Tab Layouts** | Switch live between **Vertical Tabs** (plus collapsible icon rail), **Horizontal Scrolling Tabs**, and **Multi-Row Wrapping Tabs**. |
 | **Address Bar Position** | Flip the omnibar + navigation controls between **Top** and **Bottom** anytime from `veloce://hub`. |
 | **Workspaces (Containers)** | Create color-coded Workspaces (`Personal`, `Work`, custom). Each maps to an isolated WebView2 `ProfileName` directory with separate cookies & login sessions. |
 | **Split View (Up to 4 Panes)** | Tile 1 to 4 live tabs in one window: `Single`, `TwoVertical`, `TwoHorizontal`, `ThreeLeftMain`, or `FourGrid`. |
-| **Floorp-Style Sidebar** | Dockable Left or Right persistent icon rail with expandable **Bookmarks**, **History**, **Persistent Notes**, **Live Adblock Request Log**, and embedded **Web Panels**. |
+| **Dockable Sidebar** | Left or Right persistent icon rail with expandable **Bookmarks**, **History**, **Persistent Notes**, **Live Adblock Request Log**, and embedded **Web Panels**. |
 | **Native Rust AdBlocker** | `adblock-rust` filters ads & trackers in `WebResourceRequested` before network dispatch, plus automatic URL tracking parameter stripping (`utm_*`, `fbclid`, `gclid`, etc.). |
 | **Tab Hibernation** | Automatically suspends background tabs after an idle timeout (`TrySuspend`) or unloads controllers to free memory. |
 | **Customization Hub (`veloce://hub`)** | 7 built-in themes + live custom palette editor, **live User CSS injection**, compact mode, corner radius slider, UI scaling (`0.85x–1.5x`), window title editor, and **Live App Icon Customizer**. |
@@ -55,7 +55,7 @@ Most "modern" desktop browsers ship an entire duplicate 250+ MB Chromium + JavaS
 Everything you expect from a deeply customizable browser is accessible inside **`veloce://hub`** (or press `Ctrl+Shift+H`):
 
 - **Live App Icon Switcher**: Pick a built-in vector preset or load any custom `.png`, `.jpg`, `.webp`, or `.ico` image — updates the running window `HICON`, taskbar badge, New Tab emblem, exported `.ico`, and Desktop/Start Menu `.lnk` shortcuts immediately.
-- **Themes & Colors**: Dark Indigo, Tokyo Night, Catppuccin Mocha, Nord Frost, Dracula, Floorp Daylight, OLED Pitch Black, or custom accent/surface overrides.
+- **Themes & Colors**: Black & Grey (default), Stealth Dark, Midnight Glass, Catppuccin Mocha, Tokyo Night, Dawn Light, or Custom Colors + live accent overrides.
 - **User CSS Engine**: Write custom CSS once inside the Hub and inject it live across loaded pages without restarting.
 
 ---
@@ -66,7 +66,7 @@ Everything you expect from a deeply customizable browser is accessible inside **
 
 | Platform | Architecture | Status | Engine Backend | Package Format |
 | :--- | :--- | :--- | :--- | :--- |
-| **Windows 10 / 11** | `x86_64` | ✅ **Available (`v0.1.0`)** | WebView2 (`ICoreWebView2`) | Portable `.zip` & PowerShell Installer |
+| **Windows 10 / 11** | `x86_64` | ✅ **Available (`v0.1.1`)** | WebView2 (`ICoreWebView2`) | Portable `.zip` & PowerShell Installer |
 | **macOS 13+** | Apple Silicon / Intel | 🚧 **Planned (`v0.2.0`)** | `WKWebView` (planned) | Universal `.dmg` / Homebrew *(tracking below)* |
 | **Linux** | `x86_64` | 🚧 **Planned (`v0.2.0`)** | `WebKitGTK` (planned) | `.AppImage` / `.deb` / Cargo *(Wine guide below)* |
 
@@ -84,10 +84,10 @@ irm https://raw.githubusercontent.com/dankakshat/Veloce-Broswer/main/packaging/w
 ```
 
 #### Option 2: Portable ZIP Release
-1. Download **`Veloce-v0.1.0-windows-x86_64-portable.zip`** and **`SHA256SUMS.txt`** from the [GitHub Releases page](https://github.com/dankakshat/Veloce-Broswer/releases/latest).
+1. Download **`Veloce-v0.1.1-windows-x86_64-portable.zip`** and **`SHA256SUMS.txt`** from the [GitHub Releases page](https://github.com/dankakshat/Veloce-Broswer/releases/latest).
 2. Verify the archive checksum in PowerShell:
    ```powershell
-   Get-FileHash .\Veloce-v0.1.0-windows-x86_64-portable.zip -Algorithm SHA256
+   Get-FileHash .\Veloce-v0.1.1-windows-x86_64-portable.zip -Algorithm SHA256
    ```
 3. Extract the folder and run **`veloce.exe`** directly (keep `WebView2Loader.dll` next to `veloce.exe`).
 4. *(Optional)* Run `powershell -ExecutionPolicy Bypass -File .\install.ps1` inside the extracted folder to create shortcuts & Windows Add/Remove Programs registration, or `powershell -ExecutionPolicy Bypass -File .\uninstall.ps1` to remove it cleanly.
@@ -184,7 +184,7 @@ wine veloce.exe
 | `Ctrl + W` | Close Focused Tab |
 | `Ctrl + L` | Focus Address / Search Bar |
 | `Ctrl + R` / `F5` | Reload Focused Tab |
-| `Ctrl + B` | Toggle Floorp-style Sidebar |
+| `Ctrl + B` | Toggle Dockable Sidebar |
 | `Ctrl + Shift + H` | Open Customization Hub (`veloce://hub`) |
 | `F12` | Open WebView DevTools for Focused Tab |
 | `Alt + Left` | Navigate Back |

@@ -202,40 +202,42 @@ impl VeloceApp {
 
     fn handle_shortcuts(&mut self, ctx: &egui::Context, actions: &mut Vec<AppAction>) {
         ctx.input_mut(|i| {
-            if i.consume_key(Modifiers::CTRL, Key::T) {
+            if consume_key_once(i, Modifiers::CTRL, Key::T) {
                 actions.push(AppAction::NewTab(None));
             }
-            if i.consume_key(Modifiers::CTRL, Key::W) {
+            if consume_key_once(i, Modifiers::CTRL, Key::W) {
                 if let Some(id) = self.state.focused_tab_id() {
                     actions.push(AppAction::CloseTab(id));
                 }
             }
-            if i.consume_key(Modifiers::CTRL, Key::L) {
+            if consume_key_once(i, Modifiers::CTRL, Key::L) {
                 self.focus_url_next = true;
             }
-            if i.consume_key(Modifiers::CTRL, Key::R) || i.consume_key(Modifiers::NONE, Key::F5) {
+            if consume_key_once(i, Modifiers::CTRL, Key::R)
+                || consume_key_once(i, Modifiers::NONE, Key::F5)
+            {
                 if let Some(id) = self.state.focused_tab_id() {
                     actions.push(AppAction::Reload(id));
                 }
             }
-            if i.consume_key(Modifiers::CTRL, Key::B) {
+            if consume_key_once(i, Modifiers::CTRL, Key::B) {
                 self.cfg.sidebar_visible = !self.cfg.sidebar_visible;
                 actions.push(AppAction::SaveConfig);
             }
-            if i.consume_key(Modifiers::CTRL | Modifiers::SHIFT, Key::H) {
+            if consume_key_once(i, Modifiers::CTRL | Modifiers::SHIFT, Key::H) {
                 actions.push(AppAction::OpenHub(browser_state::HubSection::Layout));
             }
-            if i.consume_key(Modifiers::NONE, Key::F12) {
+            if consume_key_once(i, Modifiers::NONE, Key::F12) {
                 if let Some(id) = self.state.focused_tab_id() {
                     actions.push(AppAction::OpenDevTools(id));
                 }
             }
-            if i.consume_key(Modifiers::ALT, Key::ArrowLeft) {
+            if consume_key_once(i, Modifiers::ALT, Key::ArrowLeft) {
                 if let Some(id) = self.state.focused_tab_id() {
                     actions.push(AppAction::GoBack(id));
                 }
             }
-            if i.consume_key(Modifiers::ALT, Key::ArrowRight) {
+            if consume_key_once(i, Modifiers::ALT, Key::ArrowRight) {
                 if let Some(id) = self.state.focused_tab_id() {
                     actions.push(AppAction::GoForward(id));
                 }
@@ -627,7 +629,7 @@ impl eframe::App for VeloceApp {
             &mut actions,
         );
 
-        // 3. Floorp-style Sidebar + Optional Web Panel Rect
+        // 3. Dockable Sidebar + Optional Web Panel Rect
         let web_panel_rect = {
             let dummy_ab;
             let ab_ref = match &self.wv_mgr {
@@ -828,5 +830,28 @@ fn extract_hwnd(cc: &eframe::CreationContext<'_>) -> Option<HWND> {
     match handle.as_raw() {
         RawWindowHandle::Win32(h) => Some(HWND(h.hwnd.get() as *mut _)),
         _ => None,
+    }
+}
+
+fn consume_key_once(i: &mut egui::InputState, mods: Modifiers, key: Key) -> bool {
+    if let Some(idx) = i.events.iter().position(|e| {
+        matches!(
+            e,
+            egui::Event::Key {
+                key: k,
+                pressed: true,
+                repeat: false,
+                modifiers,
+                ..
+            } if *k == key
+                && modifiers.ctrl == mods.ctrl
+                && modifiers.shift == mods.shift
+                && modifiers.alt == mods.alt
+        )
+    }) {
+        i.events.remove(idx);
+        true
+    } else {
+        false
     }
 }

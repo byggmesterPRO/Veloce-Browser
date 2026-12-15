@@ -384,4 +384,20 @@ mod tests {
         assert_eq!(st.tabs_in_workspace("work").len(), 1);
         assert_ne!(st.focused_tab().unwrap().workspace_id, "main");
     }
+
+    #[test]
+    fn closing_tab_removes_it_and_activates_fallback() {
+        let cfg = BrowserConfig::default();
+        let mut st = BrowserState::new(&cfg);
+        let t1 = st.focused_tab_id().unwrap();
+        let t2 = st.open_and_focus_tab("main", "https://example.com".to_string());
+        let t3 = st.open_and_focus_tab("main", "https://rust-lang.org".to_string());
+        assert_eq!(st.tabs_in_workspace("main").len(), 3);
+        st.close_tab(t2, "main");
+        assert_eq!(st.tabs_in_workspace("main").len(), 2);
+        assert!(st.tab(t2).is_none());
+        assert_eq!(st.focused_tab_id(), Some(t3));
+        st.close_tab(t3, "main");
+        assert_eq!(st.focused_tab_id(), Some(t1));
+    }
 }
