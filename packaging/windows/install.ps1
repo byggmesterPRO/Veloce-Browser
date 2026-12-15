@@ -1,10 +1,8 @@
-﻿<#
-.SYNOPSIS
-    Installs Veloce Browser for the current Windows user (%LOCALAPPDATA%\Veloce).
-.DESCRIPTION
-    Supports both offline installation (from an extracted release ZIP) and remote
-    one-line installation (`irm ... | iex`) via GitHub Releases with SHA-256 verification.
-#>
+# .SYNOPSIS
+#     Installs Veloce Browser for the current Windows user (%LOCALAPPDATA%\Veloce).
+# .DESCRIPTION
+#     Supports both offline installation (from an extracted release ZIP) and remote
+#     one-line installation (`irm ... | iex`) via GitHub Releases with SHA-256 verification.
 function Install-Veloce {
     [CmdletBinding()]
     param(
