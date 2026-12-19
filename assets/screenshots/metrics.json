@@ -1,0 +1,12 @@
+{
+  "exe_mib": 13.53,
+  "idle": {
+    "shell_working_set_mb": 135.7,
+    "shell_private_mb": 81.6,
+    "webview_procs": 0,
+    "webview_working_set_mb": 0,
+    "webview_private_mb": 0,
+    "total_working_set_mb": 135.7,
+    "total_private_mb": 81.6
+  }
+}

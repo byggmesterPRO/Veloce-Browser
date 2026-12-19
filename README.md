@@ -19,9 +19,23 @@ Ultra-fast, low-RAM desktop browser built from scratch with a pure-Rust GPU shel
 No Electron. No bundled Chromium binary. Instant pure-Rust UI on startup, pure Black &amp; Grey default aesthetic, isolated Workspaces, 4-pane Split View, collapsible Sidebar Web Panels, Rust AdBlocker, and a live App Icon customizer.
 </p>
 
-[Download](#download--install) · [Features](#why-veloce) · [Customization Hub](#customization-hub-velocehub) · [Architecture](#architecture) · [Shortcuts](#keyboard-shortcuts) · [Security](SECURITY.md)
+[Screenshots](#screenshots) · [Download](#download--install) · [Features](#why-veloce) · [Customization Hub](#customization-hub-velocehub) · [Architecture](#architecture) · [Shortcuts](#keyboard-shortcuts) · [Security](SECURITY.md)
 
 </div>
+
+---
+
+## Screenshots
+
+<p align="center">
+  <img src="assets/demo.gif" alt="Veloce Browser live theme and layout tour" width="100%" />
+</p>
+
+| Black & Grey · Vertical Tabs (`veloce://newtab`) | Tokyo Night · Multi-Row Tabs · Left Sidebar |
+| :---: | :---: |
+| <img src="assets/screenshots/01-newtab-black-grey.png" alt="Veloce Black & Grey theme with vertical tabs and notes sidebar" /> | <img src="assets/screenshots/04-tokyonight-multirow.png" alt="Veloce Tokyo Night theme with multi-row tabs and left sidebar" /> |
+| **Catppuccin Mocha · Horizontal Tabs · Bottom Omnibar** | **Dawn Light · Collapsed Tab Rail (`veloce://hub`)** |
+| <img src="assets/screenshots/03-catppuccin-horizontal.png" alt="Veloce Catppuccin Mocha theme with horizontal tabs and bottom omnibar" /> | <img src="assets/screenshots/05-dawn-light-rail.png" alt="Veloce Dawn Light theme with collapsed vertical tab rail" /> |
 
 ---
 
@@ -30,7 +44,7 @@ No Electron. No bundled Chromium binary. Instant pure-Rust UI on startup, pure B
 Most "modern" desktop browsers ship an entire duplicate 250+ MB Chromium + JavaScript UI runtime before you even open your first tab. **Veloce** flips the stack:
 
 1. **Pure-Rust UI Shell (`egui` + `glow` OpenGL)**: Every tab bar, workspace switcher, split pane chrome, sidebar drawer, bookmark manager, note pad, and customization panel is compiled to native machine code — no React/HTML browser chrome overhead.
-2. **Lazy OS-Native Web Engine**: On startup (`veloce://newtab` / `veloce://hub`), Veloce runs purely in native Rust (**83.1 MB Private Bytes / 141.2 MB Working Set** on Windows x64, **~14.3 MB** executable, **6.2 MB** zipped). The WebView2 COM runtime only spins up when you navigate to an external `http(s)://` page or open a Web Panel.
+2. **Lazy OS-Native Web Engine**: On startup (`veloce://newtab` / `veloce://hub`), Veloce runs purely in native Rust (**81.6 MB Private Bytes / 135.7 MB Working Set**, **0 `msedgewebview2.exe` processes**, **13.53 MiB** executable, **5.91 MiB** zipped). The WebView2 COM runtime only spins up when you navigate to an external `http(s)://` page or open a Web Panel.
 3. **Power-User Productivity & Customization**: Built from scratch in Rust with **Vertical / Multi-Row / Horizontal Tabs**, **Top or Bottom Omnibar**, **Workspaces**, **Split View**, **Sidebar Web Panels + Notes**, and **live App Icon + Theme + User CSS customization**.
 
 ---
@@ -107,7 +121,7 @@ cargo build --release
 ### macOS (Download & Porting Instructions)
 
 > [!NOTE]
-> **Status (`v0.1.0`)**: Native macOS builds are **not yet released** because Veloce `v0.1.0` directly binds Windows WebView2 COM (`webview2-com`) and Win32 DWM/`HICON` APIs.
+> **Status (`v0.1.1`)**: Native macOS builds are **not yet released** because Veloce `v0.1.1` directly binds Windows WebView2 COM (`webview2-com`) and Win32 DWM/`HICON` APIs.
 
 **Roadmap for `v0.2.0` (`WKWebView` + `.app`/`.dmg`):**
 - Native `WKWebView` backend with isolated `WKWebsiteDataStore` Workspaces and `WKContentRuleList` content blocking.
@@ -115,14 +129,14 @@ cargo build --release
 - Once `v0.2.0` ships, installation will be available via GitHub Releases (`Veloce-universal-macos.dmg`) and Homebrew Cask.
 
 **Tracking & Contributing on macOS:**
-If you are a macOS Rust developer interested in building the `WKWebView` backend adapter, see [CONTRIBUTING.md](CONTRIBUTING.md) or open an issue on [GitHub Issues](https://github.com/dankakshat/Veloce-Browser/issues). Meanwhile, macOS users can test the Windows `v0.1.0` build inside a Windows 11 ARM/x64 VM (Parallels / VMware Fusion / UTM).
+If you are a macOS Rust developer interested in building the `WKWebView` backend adapter, see [CONTRIBUTING.md](CONTRIBUTING.md) or open an issue on [GitHub Issues](https://github.com/dankakshat/Veloce-Browser/issues). Meanwhile, macOS users can test the Windows `v0.1.1` build inside a Windows 11 ARM/x64 VM (Parallels / VMware Fusion / UTM).
 
 ---
 
 ### Linux (Download & Running Instructions)
 
 > [!NOTE]
-> **Status (`v0.1.0`)**: Native Linux builds (`WebKitGTK`) are **planned for `v0.2.0`** and are not yet compiled into `.AppImage`/`.deb` packages in `v0.1.0`.
+> **Status (`v0.1.1`)**: Native Linux builds (`WebKitGTK`) are **planned for `v0.2.0`** and are not yet compiled into `.AppImage`/`.deb` packages in `v0.1.1`.
 
 **Planned Native Linux Dependencies (`v0.2.0`):**
 ```bash
@@ -133,11 +147,11 @@ sudo apt install libwebkit2gtk-4.1-dev libgtk-3-dev libssl-dev
 sudo pacman -S webkit2gtk-4.1 gtk3
 ```
 
-**Testing `v0.1.0` on Linux via Wine (Experimental):**
+**Testing `v0.1.1` on Linux via Wine (Experimental):**
 You can test the Windows portable zip on Linux using a modern **Wine 9+** prefix with WebView2 Evergreen installed:
 ```bash
-# 1. Download Veloce-v0.1.0-windows-x86_64-portable.zip from GitHub Releases
-unzip Veloce-v0.1.0-windows-x86_64-portable.zip -d veloce-win64
+# 1. Download Veloce-v0.1.1-windows-x86_64-portable.zip from GitHub Releases
+unzip Veloce-v0.1.1-windows-x86_64-portable.zip -d veloce-win64
 cd veloce-win64
 
 # 2. Ensure Microsoft Edge WebView2 Runtime is installed inside your Wine prefix, then launch:
@@ -200,11 +214,12 @@ wine veloce.exe
 
 ---
 
-## Measured Footprint (`v0.1.0`, Windows 11 x64 Release Build)
+## Measured Footprint (`v0.1.1`, Windows 11 x64 Release Build)
 
 Measured directly on the compiled release binary (`target\release\veloce.exe`):
-- **Executable size**: `14,254,592 bytes` (~14.3 MB) + `WebView2Loader.dll` (`160,880 bytes`), **6.2 MB** compressed portable ZIP
-- **Startup Idle Memory (`veloce://newtab`)**: **83.1 MB Private Bytes** / **141.2 MB Working Set**
+- **Executable size**: `14,185,984 bytes` (`13.53 MiB`) + `WebView2Loader.dll`, **`5.91 MiB`** (`6,198,388 bytes`) compressed portable ZIP
+- **Startup Idle Memory (`veloce://newtab`)**: **81.6 MB Private Bytes** / **135.7 MB Working Set** (**0** `msedgewebview2.exe` child processes spawned)
+- **Honest note on loaded tabs**: WebView2 is Chromium under the hood — memory grows once you navigate to external `http(s)://` sites or open Web Panels.
 - **Unit Test Suite (`cargo test`)**: 5/5 passing in `0.01s`
 
 ---
