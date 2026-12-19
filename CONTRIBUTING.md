@@ -4,10 +4,10 @@ Thank you for helping make **Veloce** faster, leaner, and more customizable!
 
 ## Getting Started
 
-1. Fork [dankakshat/Veloce-Broswer](https://github.com/dankakshat/Veloce-Broswer) and clone your fork:
+1. Fork [dankakshat/Veloce-Browser](https://github.com/dankakshat/Veloce-Browser) and clone your fork:
    ```bash
-   git clone https://github.com/dankakshat/Veloce-Broswer.git
-   cd Veloce-Broswer
+   git clone https://github.com/dankakshat/Veloce-Browser.git
+   cd Veloce-Browser
    ```
 2. Install Rust `1.85+` (edition 2024) via [rustup](https://rustup.rs/).
 3. On Windows: ensure Microsoft Edge WebView2 Runtime is installed (preinstalled on Windows 10/11).

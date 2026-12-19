@@ -15,7 +15,7 @@ function Install-Veloce {
     $ErrorActionPreference = "Stop"
     [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 
-    $Repo = "dankakshat/Veloce-Broswer"
+    $Repo = "dankakshat/Veloce-Browser"
     $RegKey = "HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\VeloceBrowser"
     $DefaultTag = "v0.1.0"
 

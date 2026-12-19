@@ -4,8 +4,8 @@
 
 <br/>
 
-[![Release](https://img.shields.io/github/v/release/dankakshat/Veloce-Broswer?include_prereleases&style=for-the-badge&color=5EEAD4&labelColor=11152A)](https://github.com/dankakshat/Veloce-Broswer/releases)
-[![CI](https://img.shields.io/github/actions/workflow/status/dankakshat/Veloce-Broswer/ci.yml?branch=main&style=for-the-badge&label=CI&labelColor=11152A)](https://github.com/dankakshat/Veloce-Broswer/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/dankakshat/Veloce-Browser?include_prereleases&style=for-the-badge&color=5EEAD4&labelColor=11152A)](https://github.com/dankakshat/Veloce-Browser/releases)
+[![CI](https://img.shields.io/github/actions/workflow/status/dankakshat/Veloce-Browser/ci.yml?branch=main&style=for-the-badge&label=CI&labelColor=11152A)](https://github.com/dankakshat/Veloce-Browser/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-7C4DFF?style=for-the-badge&labelColor=11152A)](LICENSE)
 [![Built With Rust](https://img.shields.io/badge/Built_With-Rust_2024-F97316?style=for-the-badge&logo=rust&logoColor=white&labelColor=11152A)](https://www.rust-lang.org/)
 [![Platform: Windows x64](https://img.shields.io/badge/Windows-x64_Ready-0078D4?style=for-the-badge&logo=windows&logoColor=white&labelColor=11152A)](#windows-download--install)
@@ -80,11 +80,11 @@ Everything you expect from a deeply customizable browser is accessible inside **
 Installs `veloce.exe` + `WebView2Loader.dll` into `%LOCALAPPDATA%\Veloce`, verifies the download, adds Start Menu & Desktop shortcuts, and registers **Veloce** in Windows Installed Apps for clean uninstallation:
 
 ```powershell
-irm https://raw.githubusercontent.com/dankakshat/Veloce-Broswer/main/packaging/windows/install.ps1 | iex
+irm https://raw.githubusercontent.com/dankakshat/Veloce-Browser/main/packaging/windows/install.ps1 | iex
 ```
 
 #### Option 2: Portable ZIP Release
-1. Download **`Veloce-v0.1.1-windows-x86_64-portable.zip`** and **`SHA256SUMS.txt`** from the [GitHub Releases page](https://github.com/dankakshat/Veloce-Broswer/releases/latest).
+1. Download **`Veloce-v0.1.1-windows-x86_64-portable.zip`** and **`SHA256SUMS.txt`** from the [GitHub Releases page](https://github.com/dankakshat/Veloce-Browser/releases/latest).
 2. Verify the archive checksum in PowerShell:
    ```powershell
    Get-FileHash .\Veloce-v0.1.1-windows-x86_64-portable.zip -Algorithm SHA256
@@ -94,8 +94,8 @@ irm https://raw.githubusercontent.com/dankakshat/Veloce-Broswer/main/packaging/w
 
 #### Option 3: Build from Source (Windows)
 ```powershell
-git clone https://github.com/dankakshat/Veloce-Broswer.git
-cd Veloce-Broswer
+git clone https://github.com/dankakshat/Veloce-Browser.git
+cd Veloce-Browser
 cargo test
 cargo build --release
 .\target\release\veloce.exe
@@ -115,7 +115,7 @@ cargo build --release
 - Once `v0.2.0` ships, installation will be available via GitHub Releases (`Veloce-universal-macos.dmg`) and Homebrew Cask.
 
 **Tracking & Contributing on macOS:**
-If you are a macOS Rust developer interested in building the `WKWebView` backend adapter, see [CONTRIBUTING.md](CONTRIBUTING.md) or open an issue on [GitHub Issues](https://github.com/dankakshat/Veloce-Broswer/issues). Meanwhile, macOS users can test the Windows `v0.1.0` build inside a Windows 11 ARM/x64 VM (Parallels / VMware Fusion / UTM).
+If you are a macOS Rust developer interested in building the `WKWebView` backend adapter, see [CONTRIBUTING.md](CONTRIBUTING.md) or open an issue on [GitHub Issues](https://github.com/dankakshat/Veloce-Browser/issues). Meanwhile, macOS users can test the Windows `v0.1.0` build inside a Windows 11 ARM/x64 VM (Parallels / VMware Fusion / UTM).
 
 ---
 

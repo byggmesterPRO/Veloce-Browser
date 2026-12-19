@@ -17,7 +17,7 @@ Only the latest release receives active security patches and dependency updates.
 
 Instead, report vulnerabilities privately through GitHub Security Advisories:
 
-- **Private Advisory**: [https://github.com/dankakshat/Veloce-Broswer/security/advisories/new](https://github.com/dankakshat/Veloce-Broswer/security/advisories/new)
+- **Private Advisory**: [https://github.com/dankakshat/Veloce-Browser/security/advisories/new](https://github.com/dankakshat/Veloce-Browser/security/advisories/new)
 - **Maintainer Contact**: `akshatorignal@gmail.com` (include `[VELOCE SECURITY]` in the subject)
 
 Please include:
