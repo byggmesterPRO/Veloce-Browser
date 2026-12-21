@@ -17,7 +17,7 @@ function Install-Veloce {
 
     $Repo = "dankakshat/Veloce-Browser"
     $RegKey = "HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\VeloceBrowser"
-    $DefaultTag = "v0.1.0"
+    $DefaultTag = "v0.1.2"
 
     function Write-Info([string]$Msg) { Write-Host "[Veloce] $Msg" -ForegroundColor Cyan }
     function Write-Ok([string]$Msg)   { Write-Host "[Veloce] $Msg" -ForegroundColor Green }
@@ -153,9 +153,9 @@ function Install-Veloce {
         }
 
         $UninstallDest = Join-Path $InstallDir "uninstall.ps1"
-        if (-not (Test-Path $UninstallDest)) {
-            $UninstallUrl = "https://raw.githubusercontent.com/$Repo/main/packaging/windows/uninstall.ps1"
-            try { Invoke-WebRequest -Uri $UninstallUrl -OutFile $UninstallDest -UseBasicParsing } catch {}
+        $HasUninstaller = Test-Path $UninstallDest
+        if (-not $HasUninstaller) {
+            Write-Warn "uninstall.ps1 was not found in the release bundle; skipped registering UninstallString."
         }
 
         $ExeDest = Join-Path $InstallDir "veloce.exe"
@@ -184,7 +184,9 @@ function Install-Veloce {
         Set-ItemProperty -Path $RegKey -Name "URLInfoAbout" -Value "https://github.com/$Repo"
         Set-ItemProperty -Path $RegKey -Name "NoModify" -Value 1 -Type DWord
         Set-ItemProperty -Path $RegKey -Name "NoRepair" -Value 1 -Type DWord
-        Set-ItemProperty -Path $RegKey -Name "UninstallString" -Value "powershell.exe -NoProfile -ExecutionPolicy Bypass -File `"$UninstallDest`""
+        if ($HasUninstaller) {
+            Set-ItemProperty -Path $RegKey -Name "UninstallString" -Value "powershell.exe -NoProfile -ExecutionPolicy Bypass -File `"$UninstallDest`""
+        }
 
         $Wv2Ver = Test-WebView2Runtime
         if ($Wv2Ver) {

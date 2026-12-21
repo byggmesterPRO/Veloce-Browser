@@ -51,7 +51,7 @@ Most "modern" desktop browsers ship an entire duplicate 250+ MB Chromium + JavaS
 
 ## Feature Highlights
 
-| Category | What Veloce Ships Today (`v0.1.1`) |
+| Category | What Veloce Ships Today (`v0.1.2`) |
 | :--- | :--- |
 | **Tab Layouts** | Switch live between **Vertical Tabs** (plus collapsible icon rail), **Horizontal Scrolling Tabs**, and **Multi-Row Wrapping Tabs**. |
 | **Address Bar Position** | Flip the omnibar + navigation controls between **Top** and **Bottom** anytime from `veloce://hub`. |
@@ -80,7 +80,7 @@ Everything you expect from a deeply customizable browser is accessible inside **
 
 | Platform | Architecture | Status | Engine Backend | Package Format |
 | :--- | :--- | :--- | :--- | :--- |
-| **Windows 10 / 11** | `x86_64` | ✅ **Available (`v0.1.1`)** | WebView2 (`ICoreWebView2`) | Portable `.zip` & PowerShell Installer |
+| **Windows 10 / 11** | `x86_64` | ✅ **Available (`v0.1.2`)** | WebView2 (`ICoreWebView2`) | Portable `.zip` & PowerShell Installer |
 | **macOS 13+** | Apple Silicon / Intel | 🚧 **Planned (`v0.2.0`)** | `WKWebView` (planned) | Universal `.dmg` / Homebrew *(tracking below)* |
 | **Linux** | `x86_64` | 🚧 **Planned (`v0.2.0`)** | `WebKitGTK` (planned) | `.AppImage` / `.deb` / Cargo *(Wine guide below)* |
 
@@ -98,10 +98,10 @@ irm https://raw.githubusercontent.com/dankakshat/Veloce-Browser/main/packaging/w
 ```
 
 #### Option 2: Portable ZIP Release
-1. Download **`Veloce-v0.1.1-windows-x86_64-portable.zip`** and **`SHA256SUMS.txt`** from the [GitHub Releases page](https://github.com/dankakshat/Veloce-Browser/releases/latest).
+1. Download **`Veloce-v0.1.2-windows-x86_64-portable.zip`** and **`SHA256SUMS.txt`** from the [GitHub Releases page](https://github.com/dankakshat/Veloce-Browser/releases/latest).
 2. Verify the archive checksum in PowerShell:
    ```powershell
-   Get-FileHash .\Veloce-v0.1.1-windows-x86_64-portable.zip -Algorithm SHA256
+   Get-FileHash .\Veloce-v0.1.2-windows-x86_64-portable.zip -Algorithm SHA256
    ```
 3. Extract the folder and run **`veloce.exe`** directly (keep `WebView2Loader.dll` next to `veloce.exe`).
 4. *(Optional)* Run `powershell -ExecutionPolicy Bypass -File .\install.ps1` inside the extracted folder to create shortcuts & Windows Add/Remove Programs registration, or `powershell -ExecutionPolicy Bypass -File .\uninstall.ps1` to remove it cleanly.
@@ -121,7 +121,7 @@ cargo build --release
 ### macOS (Download & Porting Instructions)
 
 > [!NOTE]
-> **Status (`v0.1.1`)**: Native macOS builds are **not yet released** because Veloce `v0.1.1` directly binds Windows WebView2 COM (`webview2-com`) and Win32 DWM/`HICON` APIs.
+> **Status (`v0.1.2`)**: Native macOS builds are **not yet released** because Veloce `v0.1.2` directly binds Windows WebView2 COM (`webview2-com`) and Win32 DWM/`HICON` APIs.
 
 **Roadmap for `v0.2.0` (`WKWebView` + `.app`/`.dmg`):**
 - Native `WKWebView` backend with isolated `WKWebsiteDataStore` Workspaces and `WKContentRuleList` content blocking.
@@ -129,14 +129,14 @@ cargo build --release
 - Once `v0.2.0` ships, installation will be available via GitHub Releases (`Veloce-universal-macos.dmg`) and Homebrew Cask.
 
 **Tracking & Contributing on macOS:**
-If you are a macOS Rust developer interested in building the `WKWebView` backend adapter, see [CONTRIBUTING.md](CONTRIBUTING.md) or open an issue on [GitHub Issues](https://github.com/dankakshat/Veloce-Browser/issues). Meanwhile, macOS users can test the Windows `v0.1.1` build inside a Windows 11 ARM/x64 VM (Parallels / VMware Fusion / UTM).
+If you are a macOS Rust developer interested in building the `WKWebView` backend adapter, see [CONTRIBUTING.md](CONTRIBUTING.md) or open an issue on [GitHub Issues](https://github.com/dankakshat/Veloce-Browser/issues). Meanwhile, macOS users can test the Windows `v0.1.2` build inside a Windows 11 ARM/x64 VM (Parallels / VMware Fusion / UTM).
 
 ---
 
 ### Linux (Download & Running Instructions)
 
 > [!NOTE]
-> **Status (`v0.1.1`)**: Native Linux builds (`WebKitGTK`) are **planned for `v0.2.0`** and are not yet compiled into `.AppImage`/`.deb` packages in `v0.1.1`.
+> **Status (`v0.1.2`)**: Native Linux builds (`WebKitGTK`) are **planned for `v0.2.0`** and are not yet compiled into `.AppImage`/`.deb` packages in `v0.1.2`.
 
 **Planned Native Linux Dependencies (`v0.2.0`):**
 ```bash
@@ -147,11 +147,11 @@ sudo apt install libwebkit2gtk-4.1-dev libgtk-3-dev libssl-dev
 sudo pacman -S webkit2gtk-4.1 gtk3
 ```
 
-**Testing `v0.1.1` on Linux via Wine (Experimental):**
+**Testing `v0.1.2` on Linux via Wine (Experimental):**
 You can test the Windows portable zip on Linux using a modern **Wine 9+** prefix with WebView2 Evergreen installed:
 ```bash
-# 1. Download Veloce-v0.1.1-windows-x86_64-portable.zip from GitHub Releases
-unzip Veloce-v0.1.1-windows-x86_64-portable.zip -d veloce-win64
+# 1. Download Veloce-v0.1.2-windows-x86_64-portable.zip from GitHub Releases
+unzip Veloce-v0.1.2-windows-x86_64-portable.zip -d veloce-win64
 cd veloce-win64
 
 # 2. Ensure Microsoft Edge WebView2 Runtime is installed inside your Wine prefix, then launch:

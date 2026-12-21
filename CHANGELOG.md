@@ -4,6 +4,15 @@ All notable changes to **Veloce** are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/).
 
+## [0.1.2] - 2026-12-21
+
+### Security & Fixed
+- **Updated Repository References**: Replaced all stale `dankakshat/Veloce-Broswer` URLs with `dankakshat/Veloce-Browser` across `packaging/windows/install.ps1`, `Cargo.toml`, `README.md`, `CONTRIBUTING.md`, `SECURITY.md`, and `.github/ISSUE_TEMPLATE/config.yml`.
+- **Removed Unverified Uninstaller Download**: `packaging/windows/install.ps1` now only registers `UninstallString` using the `uninstall.ps1` shipped inside the release bundle (no unverified fallback fetch from `raw.githubusercontent.com/.../main`), and bumped `$DefaultTag` to `v0.1.2`.
+
+### Documentation
+- Added real `assets/demo.gif`, 2×2 theme/layout screenshot gallery, and updated startup idle RAM metrics in `README.md`.
+
 ## [0.1.1] - 2026-12-15
 
 ### Fixed & Improved
