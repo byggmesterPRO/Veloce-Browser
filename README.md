@@ -10,6 +10,7 @@
 [![Built With Rust](https://img.shields.io/badge/Built_With-Rust_2024-F97316?style=for-the-badge&logo=rust&logoColor=white&labelColor=11152A)](https://www.rust-lang.org/)
 [![Platform: Windows x64](https://img.shields.io/badge/Windows-x64_Ready-0078D4?style=for-the-badge&logo=windows&logoColor=white&labelColor=11152A)](#windows-download--install)
 [![Security Policy](https://img.shields.io/badge/Security-Policy-22C55E?style=for-the-badge&labelColor=11152A)](SECURITY.md)
+[![Listed on Rustyard](https://rustyard.store/badge.svg)](https://rustyard.store/apps/veloce-browser/)
 
 <h3>
 Ultra-fast, low-RAM desktop browser built from scratch with a pure-Rust GPU shell &amp; OS-native web engine.
